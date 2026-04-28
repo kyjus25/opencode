@@ -40,6 +40,8 @@ export function SessionSidePanel(props: {
   focusReviewDiff: (path: string) => void
   reviewSnap: boolean
   size: Sizing
+  browserOpen?: () => boolean
+  browserWidth?: () => number
 }) {
   const layout = useLayout()
   const platform = usePlatform()
@@ -65,7 +67,12 @@ export function SessionSidePanel(props: {
   const reviewTab = createMemo(() => isDesktop())
   const panelWidth = createMemo(() => {
     if (!open()) return "0px"
-    if (reviewOpen()) return `calc(100% - ${layout.session.width()}px)`
+    if (reviewOpen()) {
+      const sessionW = layout.session.width()
+      const browserW = props.browserOpen?.() ? (props.browserWidth?.() ?? 0) : 0
+      if (browserW) return `calc(100% - ${sessionW}px - ${browserW}px)`
+      return `calc(100% - ${sessionW}px)`
+    }
     return `${layout.fileTree.width()}px`
   })
   const treeWidth = createMemo(() => (fileOpen() ? `${layout.fileTree.width()}px` : "0px"))

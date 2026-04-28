@@ -42,6 +42,7 @@ import { useSettings } from "@/context/settings"
 import { useSync } from "@/context/sync"
 import { useTerminal } from "@/context/terminal"
 import { type FollowupDraft, sendFollowupDraft } from "@/components/prompt-input/submit"
+import { BrowserPanel } from "@/pages/session/browser-panel"
 import { createSessionComposerState, SessionComposerRegion } from "@/pages/session/composer"
 import {
   createOpenReviewFile,
@@ -349,6 +350,7 @@ export default function Page() {
   const [ui, setUi] = createStore({
     pendingMessage: undefined as string | undefined,
     reviewSnap: false,
+    browserSnap: false,
     scrollGesture: 0,
     scroll: {
       overflow: false,
@@ -401,11 +403,13 @@ export default function Page() {
   const isDesktop = createMediaQuery("(min-width: 768px)")
   const size = createSizing()
   const desktopReviewOpen = createMemo(() => isDesktop() && view().reviewPanel.opened())
+  const desktopBrowserOpen = createMemo(() => isDesktop() && view().browser.opened())
+  const desktopBrowserWithReview = createMemo(() => desktopBrowserOpen() && desktopReviewOpen())
   const desktopFileTreeOpen = createMemo(() => isDesktop() && layout.fileTree.opened())
-  const desktopSidePanelOpen = createMemo(() => desktopReviewOpen() || desktopFileTreeOpen())
+  const desktopSidePanelOpen = createMemo(() => desktopReviewOpen() || desktopFileTreeOpen() || desktopBrowserOpen())
   const sessionPanelWidth = createMemo(() => {
     if (!desktopSidePanelOpen()) return "100%"
-    if (desktopReviewOpen()) return `${layout.session.width()}px`
+    if (desktopReviewOpen() || desktopBrowserOpen()) return `${layout.session.width()}px`
     return `calc(100% - ${layout.fileTree.width()}px)`
   })
   const centered = createMemo(() => isDesktop() && !desktopReviewOpen())
@@ -546,6 +550,7 @@ export default function Page() {
   }, sessionKey())
 
   let reviewFrame: number | undefined
+  let browserFrame: number | undefined
   let refreshFrame: number | undefined
   let refreshTimer: number | undefined
   let todoFrame: number | undefined
@@ -565,6 +570,19 @@ export default function Page() {
     })
     return open
   }, desktopReviewOpen())
+
+  createComputed((prev) => {
+    const open = desktopBrowserOpen()
+    if (prev === undefined || prev === open) return open
+
+    if (browserFrame !== undefined) cancelAnimationFrame(browserFrame)
+    setUi("browserSnap", true)
+    browserFrame = requestAnimationFrame(() => {
+      browserFrame = undefined
+      setUi("browserSnap", false)
+    })
+    return open
+  }, desktopBrowserOpen())
 
   const turnDiffs = createMemo(() => list(lastUserMessage()?.summary?.diffs))
   const nogit = createMemo(() => !!sync.project && sync.project.vcs !== "git")
@@ -1782,6 +1800,7 @@ export default function Page() {
 
   onCleanup(() => {
     if (reviewFrame !== undefined) cancelAnimationFrame(reviewFrame)
+    if (browserFrame !== undefined) cancelAnimationFrame(browserFrame)
     if (refreshFrame !== undefined) cancelAnimationFrame(refreshFrame)
     if (refreshTimer !== undefined) window.clearTimeout(refreshTimer)
     if (todoFrame !== undefined) cancelAnimationFrame(todoFrame)
@@ -1935,7 +1954,7 @@ export default function Page() {
             }}
           />
 
-          <Show when={desktopReviewOpen()}>
+          <Show when={desktopReviewOpen() || desktopBrowserOpen()}>
             <div onPointerDown={() => size.start()}>
               <ResizeHandle
                 direction="horizontal"
@@ -1951,6 +1970,20 @@ export default function Page() {
           </Show>
         </div>
 
+        <BrowserPanel
+          open={desktopBrowserOpen}
+          url={view().browser.url}
+          setUrl={(url) => view().browser.setUrl(url)}
+          width={layout.browser.width}
+          onResize={(width) => {
+            size.touch()
+            layout.browser.resize(width)
+          }}
+          size={size}
+          browserSnap={ui.browserSnap}
+          browserWithReview={desktopBrowserWithReview()}
+        />
+
         <SessionSidePanel
           canReview={canReview}
           diffs={reviewDiffs}
@@ -1963,6 +1996,8 @@ export default function Page() {
           focusReviewDiff={focusReviewDiff}
           reviewSnap={ui.reviewSnap}
           size={size}
+          browserOpen={desktopBrowserOpen}
+          browserWidth={layout.browser.width}
         />
       </div>
 

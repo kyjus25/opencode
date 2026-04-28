@@ -465,6 +465,12 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
       keybind: "mod+shift+r",
       onSelect: () => view().reviewPanel.toggle(),
     }),
+    viewCommand({
+      id: "browser.toggle",
+      title: language.t("command.browser.toggle"),
+      keybind: "mod+t",
+      onSelect: () => view().browser.toggle(),
+    }),
     ...(shown()
       ? [
           viewCommand({

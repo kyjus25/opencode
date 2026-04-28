@@ -1,5 +1,6 @@
 mod cli;
 mod constants;
+mod browser;
 #[cfg(target_os = "linux")]
 pub mod linux_display;
 #[cfg(target_os = "linux")]
@@ -387,7 +388,8 @@ fn make_specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             check_app_exists,
             wsl_path,
             resolve_app_path,
-            open_path
+            open_path,
+            browser::open_url_in_browser,
         ])
         .events(tauri_specta::collect_events![
             LoadingWindowComplete,
@@ -537,6 +539,7 @@ fn setup_app(app: &tauri::AppHandle, init_rx: watch::Receiver<InitStep>) {
     app.deep_link().register_all().ok();
 
     app.manage(InitState { current: init_rx });
+    app.manage(browser::BrowserWebviews::default());
 }
 
 fn spawn_cli_sync_task(app: AppHandle) {

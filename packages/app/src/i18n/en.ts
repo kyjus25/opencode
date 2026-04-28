@@ -51,6 +51,7 @@ export const dict = {
   "command.context.addSelection.description": "Add selected lines from the current file",
   "command.input.focus": "Focus input",
   "command.terminal.toggle": "Toggle terminal",
+  "command.browser.toggle": "Toggle browser",
   "command.fileTree.toggle": "Toggle file tree",
   "command.review.toggle": "Toggle review",
   "command.terminal.new": "New terminal",
@@ -520,6 +521,13 @@ export const dict = {
   "home.recentProjects": "Recent projects",
   "home.empty.title": "No recent projects",
   "home.empty.description": "Get started by opening a local project",
+
+  "browser.addressPlaceholder": "Enter URL or search...",
+  "browser.blankPage": "Blank Page",
+  "browser.nav.back": "Back",
+  "browser.nav.forward": "Forward",
+  "browser.nav.refresh": "Refresh",
+  "browser.title": "Browser",
 
   "session.tab.session": "Session",
   "session.tab.review": "Review",

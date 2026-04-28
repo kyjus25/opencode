@@ -157,6 +157,7 @@ export function SessionHeader() {
   const search = createMemo(() => !isDesktopBeta || settings.general.showSearch())
   const tree = createMemo(() => !isDesktopBeta || settings.general.showFileTree())
   const term = createMemo(() => !isDesktopBeta || settings.general.showTerminal())
+  const browser = createMemo(() => platform.platform === "desktop")
   const status = createMemo(() => !isDesktopBeta || settings.general.showStatus())
 
   const [exists, setExists] = createStore<Partial<Record<OpenApp, boolean>>>({
@@ -450,6 +451,24 @@ export function SessionHeader() {
                 </Show>
 
                 <div class="hidden md:flex items-center gap-1 shrink-0">
+                  <Show when={browser()}>
+                    <TooltipKeybind
+                      title={language.t("command.browser.toggle")}
+                      keybind={command.keybind("browser.toggle")}
+                    >
+                      <Button
+                        variant="ghost"
+                        class="group/browser-toggle titlebar-icon w-8 h-6 p-0 box-border"
+                        onClick={() => view().browser.toggle()}
+                        aria-label={language.t("command.browser.toggle")}
+                        aria-expanded={view().browser.opened()}
+                        aria-controls="browser-panel"
+                      >
+                        <Icon size="small" name={view().browser.opened() ? "browser-active" : "browser"} />
+                      </Button>
+                    </TooltipKeybind>
+                  </Show>
+
                   <TooltipKeybind
                     title={language.t("command.review.toggle")}
                     keybind={command.keybind("review.toggle")}

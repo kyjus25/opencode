@@ -17,6 +17,7 @@ const AVATAR_COLOR_KEYS = ["pink", "mint", "orange", "purple", "cyan", "lime"] a
 const DEFAULT_SIDEBAR_WIDTH = 344
 const DEFAULT_FILE_TREE_WIDTH = 200
 const DEFAULT_SESSION_WIDTH = 600
+const DEFAULT_BROWSER_WIDTH = 400
 const DEFAULT_TERMINAL_HEIGHT = 280
 export type AvatarColorKey = (typeof AVATAR_COLOR_KEYS)[number]
 
@@ -239,6 +240,11 @@ export const { use: useLayout, provider: LayoutProvider } = createSimpleContext(
         terminal: {
           height: DEFAULT_TERMINAL_HEIGHT,
           opened: false,
+        },
+        browser: {
+          opened: false,
+          width: DEFAULT_BROWSER_WIDTH,
+          url: "",
         },
         review: {
           diffStyle: "split" as ReviewDiffStyle,
@@ -607,6 +613,32 @@ export const { use: useLayout, provider: LayoutProvider } = createSimpleContext(
           setStore("terminal", "height", height)
         },
       },
+      browser: {
+        opened: createMemo(() => store.browser?.opened ?? false),
+        width: createMemo(() => store.browser?.width ?? DEFAULT_BROWSER_WIDTH),
+        url: createMemo(() => store.browser?.url ?? ""),
+        toggle() {
+          if (!store.browser) {
+            setStore("browser", { opened: true, width: DEFAULT_BROWSER_WIDTH, url: "" })
+            return
+          }
+          setStore("browser", "opened", (x) => !x)
+        },
+        resize(width: number) {
+          if (!store.browser) {
+            setStore("browser", { opened: true, width, url: "" })
+            return
+          }
+          setStore("browser", "width", width)
+        },
+        setUrl(url: string) {
+          if (!store.browser) {
+            setStore("browser", { opened: false, width: DEFAULT_BROWSER_WIDTH, url })
+            return
+          }
+          setStore("browser", "url", url)
+        },
+      },
       review: {
         diffStyle: createMemo(() => store.review?.diffStyle ?? "split"),
         setDiffStyle(diffStyle: ReviewDiffStyle) {
@@ -781,6 +813,35 @@ export const { use: useLayout, provider: LayoutProvider } = createSimpleContext(
             },
             toggle() {
               setReviewPanelOpened(!reviewPanelOpened())
+            },
+          },
+          browser: {
+            opened: createMemo(() => store.browser?.opened ?? false),
+            url: createMemo(() => store.browser?.url ?? ""),
+            open() {
+              if (!store.browser) {
+                setStore("browser", { opened: true, width: DEFAULT_BROWSER_WIDTH, url: "" })
+                return
+              }
+              setStore("browser", "opened", true)
+            },
+            close() {
+              if (!store.browser) return
+              setStore("browser", "opened", false)
+            },
+            toggle() {
+              if (!store.browser) {
+                setStore("browser", { opened: true, width: DEFAULT_BROWSER_WIDTH, url: "" })
+                return
+              }
+              setStore("browser", "opened", (x) => !x)
+            },
+            setUrl(url: string) {
+              if (!store.browser) {
+                setStore("browser", { opened: false, width: DEFAULT_BROWSER_WIDTH, url })
+                return
+              }
+              setStore("browser", "url", url)
             },
           },
           review: {
